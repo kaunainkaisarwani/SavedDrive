@@ -75,7 +75,7 @@ Everything is in Saved Messages, so Telegram on your phone has it all.
 <td valign="top">
 
 **🔒 No servers, no tracking**<br>
-SavedDrive talks only to Telegram, straight from your Mac. No account, no analytics.
+SavedDrive talks to Telegram straight from your Mac, plus a daily update check with GitHub. No account, no analytics.
 
 </td>
 <td valign="top">
@@ -97,7 +97,7 @@ Needs an **Apple silicon Mac** (M1 or newer) and **macOS 13 Ventura** or newer.
 curl -fsSL https://raw.githubusercontent.com/kaunainkaisarwani/SavedDrive/main/install.sh | bash
 ```
 
-It downloads the [latest release](https://github.com/kaunainkaisarwani/SavedDrive/releases/latest), checks that the download is complete and undamaged, installs SavedDrive in Applications and opens it. Run the same line again later to update. You can [read the script](install.sh) first: it's short.
+It downloads the [latest release](https://github.com/kaunainkaisarwani/SavedDrive/releases/latest), checks that the download is complete and undamaged, installs SavedDrive in Applications and opens it. After that, SavedDrive updates itself from its menu bar icon (running the same line again works too). You can [read the script](install.sh) first: it's short.
 
 <details>
 <summary><b>Or download it yourself</b></summary>
@@ -113,6 +113,8 @@ Then SavedDrive's window walks you through two one-time steps:
 2. **Log in to Telegram.** Scan the QR code with Telegram on your phone (**Settings → Devices → Link Desktop Device**), or log in with your phone number and the code Telegram sends you.
 
 That's it. SavedDrive lives in the menu bar, opens at login and keeps the folder up to date. You stay logged in through restarts and updates.
+
+**Updates.** When there's a new version, the menu bar icon gets a dot and macOS shows a notification. Choose **Update to SavedDrive …** from the menu bar icon: SavedDrive downloads it from GitHub, checks it the same way the installer does, and restarts. You stay logged in. **Check for Updates…** in the same menu checks straight away.
 
 The folder shows up in the Finder sidebar under **Locations**. Drag it into **Favourites** if you want it there.
 
@@ -162,7 +164,7 @@ Every file and folder is one message in your Saved Messages:
 ## Privacy and security
 
 - Saved Messages are Telegram cloud chats. They are encrypted between you and Telegram's servers, but they are **not end-to-end encrypted**.
-- SavedDrive talks only to Telegram. There are no analytics and no other servers.
+- SavedDrive talks to Telegram, and once a day asks GitHub whether there's a newer version. That request carries nothing but SavedDrive's version number; turn it off with **Check for updates automatically** in the SavedDrive window. There are no analytics and no SavedDrive servers.
 - Your Telegram login session is stored on your Mac in the Finder extension's private app folder, which macOS protects from other apps.
 - **Log Out** in SavedDrive ends the session and removes the downloaded copies from your Mac. Your files stay in Saved Messages.
 

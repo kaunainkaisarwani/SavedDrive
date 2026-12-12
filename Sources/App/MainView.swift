@@ -244,6 +244,11 @@ struct MainView: View {
                 }
                 Text("They stay in Telegram and download again when you open them.")
                     .font(.callout).foregroundStyle(.secondary).padding(.leading, 20)
+                Toggle("Check for updates automatically", isOn: $m.autoCheckUpdates)
+                if let u = m.availableUpdate {
+                    Label("SavedDrive \(u.version) is available. Use the menu bar icon to update.", systemImage: "arrow.down.circle")
+                        .font(.callout).foregroundStyle(.blue)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(6)

@@ -3,5 +3,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p build
-swiftc -swift-version 5 -O Sources/Extension/DriveModel.swift Tests/main.swift -o build/model-tests
+swiftc -swift-version 5 -O Sources/Extension/DriveModel.swift Sources/Shared/AppVersion.swift Tests/main.swift -o build/model-tests
 ./build/model-tests

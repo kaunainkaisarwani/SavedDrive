@@ -159,5 +159,16 @@ do {
     try? FileManager.default.removeItem(at: url)
 }
 
+// --- version numbers (for the update check) ---
+do {
+    expect(AppVersion.isNewer("0.1.3", than: "0.1.2"), "patch is newer")
+    expect(AppVersion.isNewer("v0.1.10", than: "0.1.9"), "numbers, not text: 10 > 9, tag prefix ignored")
+    expect(AppVersion.isNewer("0.2", than: "0.1.9"), "minor beats patch")
+    expect(!AppVersion.isNewer("0.1.2", than: "0.1.2"), "same is not newer")
+    expect(!AppVersion.isNewer("0.1.2", than: "0.1.3"), "older is not newer")
+    expect(!AppVersion.isNewer("1.2", than: "1.2.0") && !AppVersion.isNewer("1.2.0", than: "1.2"), "missing parts count as 0")
+    expect(AppVersion.parts("v1.4.0-beta") == [1, 4, 0], "suffix after a number is ignored")
+}
+
 print("\(checks - failures)/\(checks) checks passed")
 exit(failures == 0 ? 0 : 1)

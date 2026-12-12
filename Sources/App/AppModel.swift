@@ -44,6 +44,12 @@ final class AppModel: ObservableObject {
     @Published var autoRemoveDays = AutoRemove.days {
         didSet { UserDefaults.standard.set(autoRemoveDays, forKey: AutoRemove.daysKey); runAutoRemove() }
     }
+    /// A newer release found on GitHub (see Updater), and whether it's being installed.
+    @Published var availableUpdate: AvailableUpdate?
+    @Published var updating = false
+    @Published var autoCheckUpdates = Updater.autoCheck {
+        didSet { UserDefaults.standard.set(autoCheckUpdates, forKey: Updater.autoCheckKey); if autoCheckUpdates { checkForUpdates() } }
+    }
 
     private var connection: NSXPCConnection?
     private var proxy: LoginServiceProtocol?
@@ -51,6 +57,7 @@ final class AppModel: ObservableObject {
     private var pollTimer: Timer?
     private var refreshTimer: Timer?
     private var autoRemoveTimer: Timer?
+    private var updateTimer: Timer?
     private var lastQRRequest = Date.distantPast
     private var startedAt = Date()
 
@@ -85,6 +92,44 @@ final class AppModel: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + AutoRemove.firstDelay) { self.runAutoRemove() }
         autoRemoveTimer = Timer.scheduledTimer(withTimeInterval: AutoRemove.interval, repeats: true) { _ in
             Task { @MainActor in self.runAutoRemove() }
+        }
+        // Once a day (first a few minutes after start), ask GitHub whether there's a newer SavedDrive.
+        updateTimer?.invalidate()
+        DispatchQueue.main.asyncAfter(deadline: .now() + Updater.firstDelay) { self.checkForUpdates() }
+        updateTimer = Timer.scheduledTimer(withTimeInterval: Updater.interval, repeats: true) { _ in
+            Task { @MainActor in self.checkForUpdates() }
+        }
+    }
+
+    /// Asks GitHub for the newest release. Automatic checks only run with the setting on; a check from the menu
+    /// (`manual`) always runs and reports the answer to `done`, whatever it is.
+    func checkForUpdates(manual: Bool = false, _ done: ((Result<AvailableUpdate?, Error>) -> Void)? = nil) {
+        guard manual || autoCheckUpdates else { return }
+        Task {
+            do {
+                let u = try await Updater.check()
+                self.availableUpdate = u
+                if let u, !manual { Updater.notifyOnce(u) }
+                done?(.success(u))
+            } catch {
+                self.log.error("update check failed: \(error.localizedDescription, privacy: .public)")
+                done?(.failure(error))
+            }
+        }
+    }
+
+    /// Downloads, checks and installs the available update, then quits so the helper can swap the app.
+    func installUpdate(_ failed: @escaping (Error) -> Void) {
+        guard let u = availableUpdate, !updating else { return }
+        updating = true
+        Task {
+            do {
+                try await Updater.install(u)
+                NSApp.terminate(nil)
+            } catch {
+                self.updating = false
+                failed(error)
+            }
         }
     }
 

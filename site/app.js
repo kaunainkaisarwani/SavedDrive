@@ -302,7 +302,7 @@ const feats = [
   ['cloud', "Doesn't fill your Mac either", "Files download only when you open them, and ones you haven't opened for a month go back to the cloud by themselves."],
   ['apps', 'Works in every app', "It's a real Finder folder: open and save from any app, preview with Quick Look, drag and drop."],
   ['bar', 'Stays out of the way', 'Lives in the menu bar, opens at login, and stays logged in through restarts and updates.'],
-  ['shield', 'No servers, no tracking', 'SavedDrive talks only to Telegram, straight from your Mac. No SavedDrive account, no analytics.'],
+  ['shield', 'No servers, no tracking', 'SavedDrive talks to Telegram straight from your Mac, plus a daily update check with GitHub. No SavedDrive account, no analytics.'],
   ['code', 'Free and open source', 'MIT licensed. Read every line on GitHub, or build it yourself without Xcode.'],
 ];
 $('#feats').innerHTML = feats.map(([i, t, d]) =>

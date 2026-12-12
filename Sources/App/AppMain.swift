@@ -1,6 +1,8 @@
 import AppKit
+import Combine
 import FileProvider
 import SwiftUI
+import UserNotifications
 
 @main
 @MainActor
@@ -12,6 +14,23 @@ enum SavedDriveMain {
         if let i = args.firstIndex(of: "--debug-evict") {
             debugEvict(Array(args[(i + 1)...]))
             return
+        }
+        // Developer options for the updater: `--debug-update-check` prints what GitHub says; `--debug-update-install`
+        // installs a newer release the same way the menu does (download, checks, swap, reopen).
+        if args.contains("--debug-update-check") || args.contains("--debug-update-install") {
+            let install = args.contains("--debug-update-install")
+            let sem = DispatchSemaphore(value: 0)
+            Task.detached {
+                do {
+                    if let u = try await Updater.check() {
+                        print("this copy: \(Updater.currentVersion), newer on GitHub: \(u.version)")
+                        if install { try await Updater.install(u); print("checked and handed to the helper") }
+                    } else { print("this copy (\(Updater.currentVersion)) is the latest") }
+                } catch { print("failed: \(error.localizedDescription)") }
+                sem.signal()
+            }
+            sem.wait()
+            exit(0)
         }
         // Developer option: `SavedDrive --debug-auto-remove 30` runs one pass of the automatic removal now, with
         // that many days (0 removes every download), prints what it removed and exits. An optional folder inside
@@ -51,15 +70,21 @@ enum SavedDriveMain {
 
 /// Menu bar icon, its menu, and the setup window.
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate, UNUserNotificationCenterDelegate {
     private var statusItem: NSStatusItem!
+    private var watchers: Set<AnyCancellable> = []
     private var window: NSWindow?
     private var model: AppModel { AppModel.shared }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         installMainMenu()
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "externaldrive.badge.icloud", accessibilityDescription: "SavedDrive")
+        statusItem.button?.image = Self.icon(dot: false)
+        // A dot on the menu bar icon while an update is waiting.
+        model.$availableUpdate.receive(on: RunLoop.main).sink { [weak self] u in
+            self?.statusItem.button?.image = Self.icon(dot: u != nil)
+        }.store(in: &watchers)
+        UNUserNotificationCenter.current().delegate = self
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
@@ -111,6 +136,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         } else {
             title = "Not logged in"
         }
+        if model.updating {
+            menu.addItem(withTitle: "Updating SavedDrive…", action: nil, keyEquivalent: "").isEnabled = false
+            menu.addItem(.separator())
+        } else if let u = model.availableUpdate {
+            menu.addItem(item("Update to SavedDrive \(u.version)…", #selector(confirmUpdate), ""))
+            menu.addItem(.separator())
+        }
         menu.addItem(withTitle: title, action: nil, keyEquivalent: "").isEnabled = false
         if model.setupComplete {
             let line = model.syncing ? "Syncing…" : "\(model.itemCount) items · up to date"
@@ -125,6 +157,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             menu.addItem(item("Check for Changes Now", #selector(refresh), "r"))
         }
         menu.addItem(item(model.setupComplete ? "SavedDrive Settings…" : "Set Up SavedDrive…", #selector(showWindow), ","))
+        menu.addItem(item("Check for Updates…", #selector(checkForUpdates), ""))
         menu.addItem(.separator())
         menu.addItem(item("Remove Folder and Quit…", #selector(removeFolder), ""))
         menu.addItem(item("Quit SavedDrive", #selector(NSApplication.terminate(_:)), "q", target: NSApp))
@@ -148,6 +181,87 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     @objc private func openFolder() { model.openFolder() }
+
+    // MARK: updates
+
+    @objc private func checkForUpdates() {
+        model.checkForUpdates(manual: true) { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .success(.some):
+                self.confirmUpdate()
+            case .success(.none):
+                self.inform("SavedDrive is up to date", "You have the latest version, \(Updater.currentVersion).")
+            case .failure(let error):
+                self.inform("Couldn't check for updates", error.localizedDescription)
+            }
+        }
+    }
+
+    @objc private func confirmUpdate() {
+        guard let u = model.availableUpdate, !model.updating else { return }
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = "Update SavedDrive to \(u.version)?"
+        alert.informativeText = "You have \(Updater.currentVersion). SavedDrive downloads the new version from GitHub, checks it and restarts. You stay logged in, and your files aren't touched."
+        alert.addButton(withTitle: "Update")
+        alert.addButton(withTitle: "What's New")
+        alert.addButton(withTitle: "Later")
+        switch alert.runModal() {
+        case .alertFirstButtonReturn:
+            model.installUpdate { [weak self] error in
+                self?.inform("Couldn't update SavedDrive", error.localizedDescription, page: u.page)
+            }
+        case .alertSecondButtonReturn:
+            NSWorkspace.shared.open(u.page)
+        default:
+            break
+        }
+    }
+
+    private func inform(_ title: String, _ text: String, page: URL? = nil) {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = text
+        alert.addButton(withTitle: "OK")
+        if page != nil { alert.addButton(withTitle: "Open the Release Page") }
+        if alert.runModal() == .alertSecondButtonReturn, let page { NSWorkspace.shared.open(page) }
+    }
+
+    /// Clicking the "update available" notification opens the update prompt.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        Task { @MainActor in self.confirmUpdate() }
+        completionHandler()
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list])
+    }
+
+    /// The menu bar icon, with a small dot when an update is waiting. A template image, so macOS colours it
+    /// to match the menu bar.
+    static func icon(dot: Bool) -> NSImage {
+        let base = NSImage(systemSymbolName: "externaldrive.badge.icloud", accessibilityDescription: "SavedDrive") ?? NSImage()
+        guard dot else { return base }
+        let size = base.size
+        let image = NSImage(size: size, flipped: false) { rect in
+            base.draw(in: rect)
+            let d = max(5, size.height * 0.36)
+            let ring = NSRect(x: rect.maxX - d - 1, y: rect.maxY - d - 1, width: d + 2, height: d + 2)
+            NSGraphicsContext.current?.compositingOperation = .clear
+            NSBezierPath(ovalIn: ring).fill()
+            NSGraphicsContext.current?.compositingOperation = .sourceOver
+            NSColor.black.setFill()
+            NSBezierPath(ovalIn: ring.insetBy(dx: 1, dy: 1)).fill()
+            return true
+        }
+        image.isTemplate = true
+        image.accessibilityDescription = "SavedDrive, update available"
+        return image
+    }
     @objc private func refresh() { model.refreshNow() }
 
     /// Without a main menu, copy and paste don't work in text fields.
