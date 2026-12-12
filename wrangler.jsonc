@@ -1,7 +1,7 @@
 // The SavedDrive website: the static files in site/, served free by Cloudflare.
 // Deploy: npx wrangler deploy
 {
-  "name": "saveddrive",
+  "name": "home",
   "compatibility_date": "2026-08-01",
   "assets": {
     "directory": "./site",

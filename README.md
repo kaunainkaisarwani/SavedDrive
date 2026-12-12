@@ -14,7 +14,7 @@ No storage plan to buy. Free and open source.
 [![Apple silicon](https://img.shields.io/badge/Apple%20silicon-M1%20or%20newer-0a5ce0?style=flat-square)](#install)
 [![MIT license](https://img.shields.io/badge/license-MIT-0a5ce0?style=flat-square)](LICENSE)
 
-[**Install**](#install) · [How it works](#how-it-works) · [Where your files go](#where-your-files-go) · [Questions](#questions) · [Build from source](#build-from-source)
+[**Install**](#install) · [Website](https://home.saveddrive.workers.dev) · [How it works](#how-it-works) · [Where your files go](#where-your-files-go) · [Questions](#questions) · [Build from source](#build-from-source)
 
 <br>
 
@@ -260,7 +260,7 @@ The extension owns the Telegram session. The app drives the login through a rest
 <summary><b>Website</b></summary>
 <br>
 
-The website is the static page in `site/` (no build step). Preview it with `python3 -m http.server 8787 --directory site`, and publish it free on Cloudflare with `npx wrangler deploy`. `site/_headers` adds security headers, and `scripts/make-og.swift` redraws `site/og.png`, the picture shown when the link is shared.
+The website, [home.saveddrive.workers.dev](https://home.saveddrive.workers.dev), is the static page in `site/` (no build step). Preview it with `python3 -m http.server 8787 --directory site`, and publish it free on Cloudflare with `npx wrangler deploy`. `site/_headers` adds security headers, and `scripts/make-og.swift` redraws `site/og.png`, the picture shown when the link is shared.
 
 </details>
 
