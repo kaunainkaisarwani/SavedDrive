@@ -1,0 +1,9 @@
+# build output and downloaded/compiled dependencies
+build/
+vendor/
+# your Telegram app ID
+.env
+.DS_Store
+# local editor and preview settings
+.claude/
+.wrangler/

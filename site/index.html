@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SavedDrive</title>
+<meta name="claude:search" content="The website for SavedDrive, a free open-source Mac app that gives you unlimited cloud storage by adding a Finder folder whose files are stored in your Telegram Saved Messages. It compares free storage plans, has a live demo where a file dropped on a Finder window appears as a message on a phone, the setup steps and a button to the GitHub page, how files are stored, limits and questions. Similar to a product landing page for a cloud drive app.">
+<meta name="description" content="Unlimited cloud storage for your Mac, free. SavedDrive turns your Telegram Saved Messages into a Finder folder. Open source.">
+<meta property="og:title" content="SavedDrive: unlimited cloud storage for your Mac, free">
+<meta property="og:description" content="A Finder folder that stores your files in your own Telegram Saved Messages. No storage plan to buy. Free and open source.">
+<meta property="og:image" content="/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a5ce0">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#"><img src="/icon.png" alt="" width="30" height="30"> SavedDrive</a>
+  <nav class="links scroll">
+    <a href="#space">Storage</a>
+    <a href="#how">How it works</a>
+    <a href="#storage">Where files go</a>
+    <a href="#install">Install</a>
+    <a href="#faq">Questions</a>
+    <a class="gh" href="https://github.com/kaunainkaisarwani/SavedDrive">GitHub</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero band">
+  <div class="hero-copy">
+    <h1>Unlimited cloud storage for your Mac. Free.</h1>
+    <p class="lead">SavedDrive turns your Telegram <strong>Saved Messages</strong> into a folder in Finder. Telegram keeps as many files as you like, up to 2 GB each, so the folder never fills up. Files download only when you open them.</p>
+    <a class="cta" href="https://github.com/kaunainkaisarwani/SavedDrive">Get SavedDrive on GitHub <span aria-hidden="true">→</span></a>
+    <p class="facts">No storage plan to buy · Free and open source · Apple silicon Macs, macOS 13 or newer</p>
+  </div>
+
+  <div class="stage" id="stage" aria-label="Demo: a file dropped in the SavedDrive folder in Finder on a Mac shows up as a message in Telegram's Saved Messages on a phone">
+    <div class="dev mac">
+      <p class="dev-lbl"><svg aria-hidden="true"><use href="#i-mac"/></svg>Finder on your Mac</p>
+      <div class="finder" id="finder">
+        <div class="f-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="f-nav">‹ ›</span>
+          <span class="f-title">SavedDrive</span>
+        </div>
+        <div class="f-body">
+          <aside class="f-side">
+            <p>Favourites</p>
+            <span class="f-row x"><svg><use href="#i-apps"/></svg>Applications</span>
+            <span class="f-row"><svg><use href="#i-desk"/></svg>Desktop</span>
+            <span class="f-row"><svg><use href="#i-doc"/></svg>Documents</span>
+            <span class="f-row x"><svg><use href="#i-down"/></svg>Downloads</span>
+            <p>Locations</p>
+            <span class="f-row on"><svg><use href="#i-cloud"/></svg>SavedDrive</span>
+          </aside>
+          <div class="f-grid" id="fgrid"></div>
+          <div class="f-drop" id="fdrop">Drop to upload to Saved Messages</div>
+        </div>
+        <div class="f-foot"><span id="fcount"></span><span class="f-where"><svg aria-hidden="true"><use href="#i-cloud"/></svg>Stored in Telegram</span></div>
+      </div>
+    </div>
+
+    <div class="link" aria-hidden="true"><span class="wire"></span><span class="packet"><svg><use href="#i-arrow"/></svg></span></div>
+
+    <div class="dev tg">
+      <p class="dev-lbl"><svg aria-hidden="true"><use href="#i-phone"/></svg>Telegram on your phone</p>
+      <div class="phone" aria-hidden="true">
+        <div class="p-screen">
+          <div class="p-status"><span>9:41</span><span class="island"></span><span class="p-sig"></span></div>
+          <div class="p-head">
+            <span class="p-back">‹</span>
+            <span class="p-avatar"><svg><use href="#i-bookmark"/></svg></span>
+            <span class="p-name">Saved Messages</span>
+          </div>
+          <div class="p-chat" id="pchat"><span class="p-day">Today</span></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="say" id="say"><span class="say-n" id="sayn"></span><span id="sayt">Drop a file in the SavedDrive folder on your Mac, and it's in Telegram on your phone.</span></p>
+    <p class="try"><span>Try it: drop any file on the Finder window, or</span> <label class="pick" for="pickfile">choose a file</label><input type="file" id="pickfile" hidden>. <span class="muted">It never leaves your browser.</span></p>
+    <p class="sr" id="said" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="band compare" id="space">
+  <div class="cmp-copy">
+    <h2>More room than any free plan</h2>
+    <p>Free cloud plans run out after a few gigabytes. Telegram doesn't cap how many files you keep in Saved Messages, and SavedDrive puts all of them in Finder.</p>
+  </div>
+  <div class="bars" role="img" aria-label="Free storage: Dropbox Basic 2 GB, iCloud 5 GB, Google Account 15 GB, SavedDrive with Telegram has no limit">
+    <div class="bar"><span class="who">Dropbox Basic</span><span class="amt">2 GB</span><span class="track"><span class="fill" style="--w:4%"></span></span></div>
+    <div class="bar"><span class="who">iCloud</span><span class="amt">5 GB</span><span class="track"><span class="fill" style="--w:10%"></span></span></div>
+    <div class="bar"><span class="who">Google Account</span><span class="amt">15 GB</span><span class="track"><span class="fill" style="--w:30%"></span></span></div>
+    <div class="bar us"><span class="who">SavedDrive with Telegram</span><span class="amt">No limit</span><span class="track"><span class="fill"></span></span></div>
+  </div>
+  <p class="src">Free plans as listed by Dropbox, Apple and Google on their own websites, December 2026. Telegram's FAQ says you can “share an unlimited number of photos, videos and files … of up to 2 GB each”, or 4 GB each with Telegram Premium.</p>
+</section>
+
+<section class="band how" id="how">
+  <h2>Set up once, in three steps</h2>
+  <p class="sub">After that, SavedDrive opens at login and stays logged in through restarts and updates.</p>
+  <ol class="steps">
+    <li>
+      <div class="pic term">
+        <div class="t-bar"><span class="dots"><i></i><i></i><i></i></span>Terminal</div>
+        <pre><span class="dim">$</span> curl -fsSL …/install.sh | bash
+<b>Downloading SavedDrive…</b>
+<b>Installing SavedDrive 0.1.0 in /Applications…</b>
+<b>SavedDrive 0.1.0 is installed and open.</b></pre>
+      </div>
+      <h3>Install from GitHub</h3>
+      <p>The GitHub page has a one-line Terminal installer and a normal download. The installer puts SavedDrive in Applications and opens it.</p>
+    </li>
+    <li>
+      <div class="pic settings">
+        <div class="s-head">File Providers</div>
+        <div class="s-row"><img src="/icon.png" alt="" width="28" height="28"><span>SavedDrive</span><span class="switch" aria-hidden="true"></span></div>
+        <div class="s-row faint"><span class="s-ico"></span><span>iCloud Drive</span><span class="switch" aria-hidden="true"></span></div>
+      </div>
+      <h3>Turn on the folder</h3>
+      <p>macOS asks you to allow every new cloud folder once, just like Dropbox or Google Drive. SavedDrive opens the right Settings page for you.</p>
+    </li>
+    <li>
+      <div class="pic login">
+        <div class="qr" id="qr" aria-hidden="true"></div>
+        <p>Telegram → Settings → Devices → <b>Link Desktop Device</b></p>
+      </div>
+      <h3>Log in to Telegram</h3>
+      <p>Scan the code with Telegram on your phone, or use your phone number and the code Telegram sends you.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="band storage" id="storage">
+  <div class="st-copy">
+    <h2>One file is one message</h2>
+    <p>Every file in the folder is a message in your Saved Messages, with its name and a small tag in the caption. Every folder is a short text message. The tag says which folder an item is in.</p>
+    <ul class="ticks">
+      <li><b>Renaming or moving is one caption edit,</b> even for a folder holding a thousand files.</li>
+      <li><b>Your own notes, photos and links have no tag,</b> so SavedDrive never touches them.</li>
+      <li><b>Tap <span class="tag">#sdrive</span> in Telegram</b> to see every SavedDrive file on your phone.</li>
+    </ul>
+  </div>
+  <div class="map">
+    <div class="map-head"><span>In Finder</span><span>In Saved Messages</span></div>
+    <div class="map-rows" id="maprows"></div>
+  </div>
+</section>
+
+<section class="band features">
+  <h2>It's just a folder</h2>
+  <div class="grid" id="feats"></div>
+</section>
+
+<section class="band limits">
+  <h2>Good to know</h2>
+  <div class="figs">
+    <div><strong>2 GB per file</strong><span>or 4 GB with Telegram Premium. The number of files has no limit.</span></div>
+    <div><strong>Your upload speed</strong><span>sets how fast files go up. Telegram may also slow accounts without Premium, and SavedDrive tells you when it does.</span></div>
+    <div><strong>No Bin</strong><span>Deleting a file in Finder deletes its message. Finder asks first, because it can't be undone.</span></div>
+  </div>
+  <ul class="notes">
+    <li>Saved Messages are Telegram cloud chats: encrypted on the way and on Telegram's servers, but <b>not end-to-end encrypted</b>.</li>
+    <li>Empty files wait until they have content, and packages such as <code>.app</code> bundles aren't uploaded. Zip them first.</li>
+    <li>Thousands of tiny files sync slowly, because Telegram limits how fast messages can be sent. SavedDrive is best for documents, photos and videos.</li>
+    <li>Keep using your Telegram account: Telegram deletes accounts that stay inactive for a long time, and you choose how long in Telegram's Privacy and Security settings.</li>
+    <li>Telegram sets the storage rules and could change them. SavedDrive follows whatever Telegram allows.</li>
+    <li>Needs an Apple silicon Mac (M1 or newer) with macOS 13 Ventura or newer.</li>
+  </ul>
+</section>
+
+<section class="band install" id="install">
+  <div class="in-copy">
+    <h2>Get SavedDrive</h2>
+    <p>Everything is on the GitHub page: the download, step-by-step install instructions and the full source code.</p>
+    <a class="cta" href="https://github.com/kaunainkaisarwani/SavedDrive">Get SavedDrive on GitHub <span aria-hidden="true">→</span></a>
+    <p class="small">Free and open source under the MIT license. Needs an Apple silicon Mac (M1 or newer) with macOS 13 or newer.</p>
+  </div>
+  <div class="in-alt">
+    <h3>On the GitHub page</h3>
+    <ul>
+      <li><b>A one-line installer</b> for Terminal, which also updates SavedDrive later.</li>
+      <li><b>A normal download</b> of the app, if you prefer.</li>
+      <li><b>The source code</b>, and how to build it yourself.</li>
+      <li><b>A place to report problems</b> and ask questions.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band faq" id="faq">
+  <h2>Questions</h2>
+  <div class="qs" id="qs"></div>
+</section>
+
+</main>
+
+<footer class="band foot">
+  <div class="brand"><img src="/icon.png" alt="" width="26" height="26"> SavedDrive</div>
+  <p>SavedDrive uses the Telegram API. It is not an official Telegram app and is not affiliated with Telegram.</p>
+  <p class="foot-links"><a href="https://github.com/kaunainkaisarwani/SavedDrive">SavedDrive on GitHub</a> · MIT license</p>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-apps" viewBox="0 0 20 20"><path d="M10 2 3 18h3l1.5-3.5h5L14 18h3zM8.4 12 10 7.8 11.6 12z" fill="currentColor"/></symbol>
+  <symbol id="i-desk" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 17h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 20 20"><path d="M5 2h7l4 4v12H5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 2v4h4" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 5.5v8M6.5 10.5 10 14l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 20 20"><path d="M6 16h8.5a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 5.3 8.6 3.7 3.7 0 0 0 6 16z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 20 20"><path d="M6 3h8v14l-4-3-4 3z" fill="currentColor"/></symbol>
+  <symbol id="i-mac" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="9.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 16h17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 20 20"><rect x="5.5" y="1.8" width="9" height="16.4" rx="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.6 15h2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M3.5 10h12m-4.5-4.5L15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<script src="/app.js"></script>
+</body>
+</html>

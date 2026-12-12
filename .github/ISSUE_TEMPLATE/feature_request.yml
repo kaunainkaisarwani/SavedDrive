@@ -1,0 +1,11 @@
+name: Idea or request
+description: Something SavedDrive could do better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like SavedDrive to do?
+      description: Tell us what you're trying to get done, not only the feature.
+    validations:
+      required: true

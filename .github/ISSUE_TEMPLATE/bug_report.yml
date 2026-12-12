@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in SavedDrive doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please **don't paste phone numbers, login codes, passwords or private file names** here: this page is public.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: |
+        1. Drop a 50 MB video into the SavedDrive folder
+        2. …
+  - type: input
+    id: version
+    attributes:
+      label: SavedDrive version
+      description: "To see it, run this in Terminal: `defaults read /Applications/SavedDrive.app/Contents/Info CFBundleShortVersionString`"
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac
+      placeholder: "macOS 15.2, MacBook Air M2"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log (optional)
+      description: |
+        Run this in Terminal, make the problem happen, then press Control-C and paste what it printed.
+        The log has states, counts, sizes and timings, not file names or message text.
+        `/usr/bin/log stream --predicate 'subsystem == "io.github.saveddrive"' --info`
+      render: text
