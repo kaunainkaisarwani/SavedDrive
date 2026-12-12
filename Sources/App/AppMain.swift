@@ -13,6 +13,20 @@ enum SavedDriveMain {
             debugEvict(Array(args[(i + 1)...]))
             return
         }
+        // Developer option: `SavedDrive --debug-auto-remove 30` runs one pass of the automatic removal now, with
+        // that many days (0 removes every download), prints what it removed and exits. An optional folder inside
+        // SavedDrive after the days limits it to that folder.
+        if let i = args.firstIndex(of: "--debug-auto-remove") {
+            let days = i + 1 < args.count ? Int(args[i + 1]) ?? AutoRemove.days : AutoRemove.days
+            let sem = DispatchSemaphore(value: 0)
+            let only = i + 2 < args.count ? URL(fileURLWithPath: args[i + 2]) : nil
+            AutoRemove.sweep(days: days, only: only) { removed, bytes in
+                print("removed \(removed) downloads (\(bytes) bytes) not opened for \(days) days")
+                sem.signal()
+            }
+            sem.wait()
+            exit(0)
+        }
         let app = NSApplication.shared
         let delegate = AppDelegate()
         app.delegate = delegate

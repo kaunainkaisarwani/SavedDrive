@@ -55,7 +55,7 @@ Keep as many files as you like. Each file can be up to 2 GB, or 4 GB with Premiu
 <td width="33%" valign="top">
 
 **☁️ Doesn't fill your Mac**<br>
-Files show a cloud until you open them. Right-click → **Remove Download** frees the space again.
+Files download only when you open them, and ones you haven't opened for a month go back to the cloud by themselves.
 
 </td>
 <td width="33%" valign="top">
@@ -155,6 +155,7 @@ Every file and folder is one message in your Saved Messages:
 - **Empty files** aren't uploaded until they have content, because Telegram can't store empty files.
 - **Packages** (for example `.app` bundles, or Pages and Keynote files that are folders inside) aren't uploaded. Zip them first.
 - **Lots of tiny files** (code folders, photo libraries) sync slowly, because Telegram limits how fast messages can be sent. SavedDrive is best for documents, photos and videos.
+- **Old downloads go back to the cloud by themselves.** Files you haven't opened for a month become cloud-only again, as with **Remove Download**: they stay in Telegram and download again when you open them. Choose 1 week or 3 months, or turn it off, in the SavedDrive window. macOS also does this when your Mac runs low on space.
 - **Changes made on your phone** show up within 5 minutes while SavedDrive is running, or straight away with **Check for Changes Now** in the menu bar. While a big file is uploading into a folder, macOS shows changes from elsewhere in that folder once the upload finishes.
 - **Keep using your Telegram account.** Telegram deletes accounts that stay inactive for a long time, and you choose how long in Telegram's **Privacy and Security** settings.
 

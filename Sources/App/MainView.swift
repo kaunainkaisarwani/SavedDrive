@@ -233,6 +233,17 @@ struct MainView: View {
                 }
                 Toggle("Open SavedDrive at login (keeps the folder up to date)", isOn: Binding(
                     get: { m.openAtLogin }, set: { m.setOpenAtLogin($0) }))
+                HStack(spacing: 6) {
+                    Toggle("Remove downloads I haven't opened for", isOn: $m.autoRemoveEnabled)
+                    Picker("", selection: $m.autoRemoveDays) {
+                        Text("1 week").tag(7)
+                        Text("1 month").tag(30)
+                        Text("3 months").tag(90)
+                    }
+                    .labelsHidden().fixedSize().disabled(!m.autoRemoveEnabled)
+                }
+                Text("They stay in Telegram and download again when you open them.")
+                    .font(.callout).foregroundStyle(.secondary).padding(.leading, 20)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(6)

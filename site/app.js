@@ -299,7 +299,7 @@ const icons = {
 };
 const feats = [
   ['inf', 'Unlimited storage', "Keep as many files as you like. Telegram doesn't cap Saved Messages, and each file can be up to 2 GB, or 4 GB with Premium."],
-  ['cloud', "Doesn't fill your Mac either", 'Files show a cloud until you open them. Right-click and choose Remove Download to free the space again.'],
+  ['cloud', "Doesn't fill your Mac either", "Files download only when you open them, and ones you haven't opened for a month go back to the cloud by themselves."],
   ['apps', 'Works in every app', "It's a real Finder folder: open and save from any app, preview with Quick Look, drag and drop."],
   ['bar', 'Stays out of the way', 'Lives in the menu bar, opens at login, and stays logged in through restarts and updates.'],
   ['shield', 'No servers, no tracking', 'SavedDrive talks only to Telegram, straight from your Mac. No SavedDrive account, no analytics.'],

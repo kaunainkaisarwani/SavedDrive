@@ -37,12 +37,20 @@ final class AppModel: ObservableObject {
     @Published var openAtLogin = false
     @Published var usePhone = false
     @Published var windowVisible = false { didSet { schedulePoll() } }
+    /// Remove downloads nobody has opened for `autoRemoveDays` days (see AutoRemove). On by default.
+    @Published var autoRemoveEnabled = AutoRemove.enabled {
+        didSet { UserDefaults.standard.set(autoRemoveEnabled, forKey: AutoRemove.enabledKey); if autoRemoveEnabled { runAutoRemove() } }
+    }
+    @Published var autoRemoveDays = AutoRemove.days {
+        didSet { UserDefaults.standard.set(autoRemoveDays, forKey: AutoRemove.daysKey); runAutoRemove() }
+    }
 
     private var connection: NSXPCConnection?
     private var proxy: LoginServiceProtocol?
     private var connecting = false
     private var pollTimer: Timer?
     private var refreshTimer: Timer?
+    private var autoRemoveTimer: Timer?
     private var lastQRRequest = Date.distantPast
     private var startedAt = Date()
 
@@ -72,6 +80,17 @@ final class AppModel: ObservableObject {
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { _ in
             Task { @MainActor in self.refreshNow() }
         }
+        // Every 6 hours (first a little after start), remove downloads nobody has opened for a while.
+        autoRemoveTimer?.invalidate()
+        DispatchQueue.main.asyncAfter(deadline: .now() + AutoRemove.firstDelay) { self.runAutoRemove() }
+        autoRemoveTimer = Timer.scheduledTimer(withTimeInterval: AutoRemove.interval, repeats: true) { _ in
+            Task { @MainActor in self.runAutoRemove() }
+        }
+    }
+
+    private func runAutoRemove() {
+        guard autoRemoveEnabled, folder == .enabled else { return }
+        AutoRemove.sweep(days: autoRemoveDays) { _, _ in }
     }
 
     /// Status is polled only while the window is open. With it closed, the status is read when the menu bar
