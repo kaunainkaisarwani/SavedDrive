@@ -317,6 +317,7 @@ const qs = [
   ['What happens if I log out or uninstall?', 'Your files stay in Saved Messages. Logging out removes the copies on your Mac. To uninstall, choose Remove Folder and Quit from the menu bar icon, then delete the app.'],
   ['Why does macOS ask me to turn on the folder?', 'macOS asks you to approve every new cloud folder once, Dropbox and Google Drive included. Apps are not allowed to do it for you.'],
   ['Why Terminal, or “Open Anyway”?', "SavedDrive isn't signed with a paid Apple developer account, so macOS warns about it once when it's downloaded in a browser. The Terminal installer avoids that warning, because macOS only adds it to browser downloads."],
+  ['Can I add files from my phone?', "Yes. In Telegram, send a photo, video or file to your Saved Messages and end the caption with #sdrive. It appears in the SavedDrive folder on your Mac within a few minutes. Write a name before the tag, like “Holiday #sdrive”, to choose what it's called."],
   ['Does it work on Windows, Linux, iPhone or Intel Macs?', 'Not right now. It needs an Apple silicon Mac (M1 or newer) with macOS 13 Ventura or newer.'],
 ];
 $('#qs').innerHTML = qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');

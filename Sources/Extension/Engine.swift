@@ -483,20 +483,58 @@ final class Engine {
         let content = m.obj("content") ?? [:]
         let id = m.int64("id")
         switch content.type {
-        case "messageDocument":
-            guard let p = DriveFormat.parse(content.obj("caption")?.str("text") ?? ""),
-                  let doc = content.obj("document"), let file = doc.obj("document") else { return nil }
-            var key = file.obj("remote")?.str("unique_id") ?? ""
-            if key.isEmpty { key = "\(id):\(m.int64("edit_date"))" }
-            return DriveItem(id: id, rawParent: p.parent, name: p.name, isFolder: false,
-                             size: max(file.int64("size"), file.int64("expected_size")),
-                             date: m.int64("date"), editDate: m.int64("edit_date"),
-                             contentKey: key, mimeType: doc.str("mime_type"))
         case "messageText":
             let text = content.obj("text")?.str("text") ?? ""
-            guard text.hasPrefix(DriveFormat.folderPrefix), let p = DriveFormat.parse(text) else { return nil }
-            return DriveItem(id: id, rawParent: p.parent, name: p.name, isFolder: true, size: 0,
+            guard text.hasPrefix(DriveFormat.folderPrefix) else { return nil }
+            let name: String, parent: Int64
+            if let p = DriveFormat.parse(text) { name = p.name; parent = p.parent }
+            else if let p = DriveFormat.parseLoose(text), let n = p.name {
+                name = DriveFormat.cleanName(n.hasPrefix(DriveFormat.folderPrefix) ? String(n.dropFirst(DriveFormat.folderPrefix.count)) : n)
+                parent = p.parent
+            } else { return nil }
+            return DriveItem(id: id, rawParent: parent, name: name, isFolder: true, size: 0,
                              date: m.int64("date"), editDate: m.int64("edit_date"), contentKey: "", mimeType: "")
+        default:
+            guard let media = Self.media(content) else { return nil }
+            let caption = content.obj("caption")?.str("text") ?? ""
+            let name: String, parent: Int64
+            if let p = DriveFormat.parse(caption) { name = p.name; parent = p.parent }
+            else if let p = DriveFormat.parseLoose(caption) {
+                let fallback = DriveFormat.fallbackName(kind: media.kind, date: m.int64("date"), ext: media.ext)
+                name = DriveFormat.looseName(caption: p.name, fileName: media.fileName, fallback: fallback)
+                parent = p.parent
+            } else { return nil }
+            let file = media.file
+            var key = file.obj("remote")?.str("unique_id") ?? ""
+            if key.isEmpty { key = "\(id):\(m.int64("edit_date"))" }
+            return DriveItem(id: id, rawParent: parent, name: name, isFolder: false,
+                             size: max(file.int64("size"), file.int64("expected_size")),
+                             date: m.int64("date"), editDate: m.int64("edit_date"),
+                             contentKey: key, mimeType: media.mime)
+        }
+    }
+
+    /// The file inside a document, photo, video or audio message, with the name and type its sender gave it
+    /// (empty for photos), and the kind and extension for a made-up name. Nil for any other message.
+    private static func media(_ content: JSON) -> (file: JSON, fileName: String, mime: String, kind: String, ext: String)? {
+        switch content.type {
+        case "messageDocument":
+            guard let d = content.obj("document"), let f = d.obj("document") else { return nil }
+            return (f, d.str("file_name"), d.str("mime_type"), "File", "bin")
+        case "messagePhoto":
+            // the biggest of the sizes Telegram keeps
+            let sizes = content.obj("photo")?.arr("sizes") ?? []
+            guard let best = sizes.max(by: { $0.int("width") * $0.int("height") < $1.int("width") * $1.int("height") }),
+                  let f = best.obj("photo") else { return nil }
+            return (f, "", "image/jpeg", "Photo", "jpg")
+        case "messageVideo":
+            guard let v = content.obj("video"), let f = v.obj("video") else { return nil }
+            let mime = v.str("mime_type")
+            return (f, v.str("file_name"), mime.isEmpty ? "video/mp4" : mime, "Video", "mp4")
+        case "messageAudio":
+            guard let a = content.obj("audio"), let f = a.obj("audio") else { return nil }
+            let mime = a.str("mime_type")
+            return (f, a.str("file_name"), mime.isEmpty ? "audio/mpeg" : mime, "Audio", "mp3")
         default:
             return nil
         }
@@ -734,8 +772,7 @@ final class Engine {
                 progress.totalUnitCount = max(it.size, 1)
                 self.td.call(["@type": "getMessage", "chat_id": me.id, "message_id": id]) { r in
                     self.q.async {
-                        guard case .success(let m) = r,
-                              let file = m.obj("content")?.obj("document")?.obj("document") else {
+                        guard case .success(let m) = r, let file = Self.media(m.obj("content") ?? [:])?.file else {
                             done(nil, nil, NSError.fileProviderErrorForNonExistentItem(withIdentifier: identifier)); return
                         }
                         self.download(fileId: file.int("id"), item: it, progress: progress, done)
@@ -864,7 +901,11 @@ final class Engine {
         }
         let limit = DriveFormat.maxUploadBytes(premium: me.premium)
         if size > limit {
-            done(nil, [], false, Self.failure("This file is larger than Telegram's \(limit / 1024 / 1024) MB limit per file.")); return
+            // cannotSynchronize: macOS shows the reason and doesn't retry until the file changes. A plain error
+            // made it retry for ever with growing gaps, starting the extension each time.
+            let text = "This file is larger than Telegram's \(limit / 1024 / 1024) MB limit per file."
+            done(nil, [], false, NSError(domain: NSFileProviderErrorDomain, code: NSFileProviderError.Code.cannotSynchronize.rawValue,
+                                         userInfo: [NSLocalizedDescriptionKey: text])); return
         }
         let stageDir = uploadsDir.appendingPathComponent(UUID().uuidString, isDirectory: true)
         let staged = stageDir.appendingPathComponent(Self.posixName(name))

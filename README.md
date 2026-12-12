@@ -142,13 +142,20 @@ Every file and folder is one message in your Saved Messages:
 - Messages without the `#sdrive` tag (your own notes, photos and links) are never touched and don't show up in the folder.
 - Tap `#sdrive` in Telegram to see all your SavedDrive files.
 
+**Adding files from your phone.** In Telegram, send a photo, video or file to Saved Messages and end the caption with `#sdrive`. It shows up in the SavedDrive folder on your Mac:
+
+| Caption | Name on your Mac |
+|---|---|
+| `#sdrive` | the file's own name (a photo gets one like `Photo 2026-12-13 at 03.10.22.jpg`) |
+| `Holiday #sdrive` | `Holiday.jpg`: your name, plus the file's extension if you leave it off |
+
 ## Good to know
 
 - **File size:** up to 2 GB per file, or 4 GB with Telegram Premium. Telegram may also slow down transfers for accounts without Premium.
 - **Empty files** aren't uploaded until they have content, because Telegram can't store empty files.
 - **Packages** (for example `.app` bundles, or Pages and Keynote files that are folders inside) aren't uploaded. Zip them first.
 - **Lots of tiny files** (code folders, photo libraries) sync slowly, because Telegram limits how fast messages can be sent. SavedDrive is best for documents, photos and videos.
-- **Changes made on your phone** show up within 5 minutes while SavedDrive is running, or straight away with **Check for Changes Now** in the menu bar.
+- **Changes made on your phone** show up within 5 minutes while SavedDrive is running, or straight away with **Check for Changes Now** in the menu bar. While a big file is uploading into a folder, macOS shows changes from elsewhere in that folder once the upload finishes.
 - **Keep using your Telegram account.** Telegram deletes accounts that stay inactive for a long time, and you choose how long in Telegram's **Privacy and Security** settings.
 
 ## Privacy and security
@@ -209,6 +216,14 @@ macOS asks you to approve every new cloud folder once, Dropbox and Google Drive 
 <br>
 
 SavedDrive isn't signed with a paid Apple developer account, so macOS warns about it once when it's downloaded in a browser. The Terminal installer avoids that warning, because macOS only adds it to browser downloads.
+
+</details>
+
+<details>
+<summary><b>Can I add files from my phone?</b></summary>
+<br>
+
+Yes. In Telegram, send a photo, video or file to your Saved Messages and end the caption with `#sdrive`. It appears in the SavedDrive folder on your Mac within a few minutes, or straight away with **Check for Changes Now** in the menu bar. Write a name before the tag, like `Holiday #sdrive`, to choose what it's called.
 
 </details>
 

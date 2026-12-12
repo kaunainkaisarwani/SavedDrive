@@ -8,6 +8,8 @@ import Foundation
 //   folder = a text message,              "📁 <name>\n#sdrive p<parent message id>"
 // Parent 0 means the top of the folder. Renaming or moving only edits the caption, so it is one edit
 // no matter how many files a folder holds.
+// Files added from a phone may also be photos, videos or audio, with a shorter caption ending in "#sdrive"
+// (see parseLoose). SavedDrive always writes the exact form above.
 
 enum DriveFormat {
     static let tag = "#sdrive"
@@ -29,6 +31,57 @@ enum DriveFormat {
         if name.hasPrefix(folderPrefix) { name.removeFirst(folderPrefix.count) }
         name = cleanName(name)
         return (name, parent)
+    }
+
+    /// The forgiving forms, for people adding files from Telegram on their phone. Used only when `parse` (the
+    /// exact form SavedDrive writes itself) doesn't match, so nothing SavedDrive wrote reads differently.
+    /// The tag has to end the caption:
+    ///   "#sdrive"                                 top of the folder; the file keeps its own name
+    ///   "Holiday #sdrive" or "Holiday\n#sdrive"   named "Holiday" (plus the file's extension, see looseName)
+    ///   any of these with " p<folder id>" after the tag, to put it in a folder
+    /// `name` is nil when the caption gives none. Letter case doesn't matter, as in Telegram's hashtag search.
+    static func parseLoose(_ text: String) -> (name: String?, parent: Int64)? {
+        var lines = text.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+        while let last = lines.last, last.isEmpty { lines.removeLast() }
+        guard let last = lines.popLast() else { return nil }
+        let ns = last as NSString
+        guard let m = looseTag.firstMatch(in: last, range: NSRange(location: 0, length: ns.length)) else { return nil }
+        var parent: Int64 = 0
+        if m.range(at: 1).location != NSNotFound {
+            guard let p = Int64(ns.substring(with: m.range(at: 1))) else { return nil }
+            parent = p
+        }
+        let before = ns.substring(to: m.range.location).trimmingCharacters(in: .whitespaces)
+        let name = (lines + [before]).filter { !$0.isEmpty }.joined(separator: " ")
+        return (name.isEmpty ? nil : name, parent)
+    }
+    private static let looseTag = try! NSRegularExpression(pattern: #"(?:^|\s)#sdrive(?:\s+p(\d+))?$"#, options: [.caseInsensitive])
+
+    /// The Finder name for a file added from a phone: the caption's name, else the file's own name, else
+    /// `fallback`. A caption name without an extension gets the file's, so the file still opens in the right app.
+    static func looseName(caption: String?, fileName: String, fallback: String) -> String {
+        let own = fileName.trimmingCharacters(in: .whitespaces).isEmpty ? fallback : fileName
+        guard let caption, !caption.isEmpty else { return cleanName(own) }
+        let ext = fileExtension(own)
+        if fileExtension(caption).isEmpty, !ext.isEmpty { return cleanName(caption + "." + ext) }
+        return cleanName(caption)
+    }
+
+    /// "pdf" for "a.pdf"; "" when the name has no real extension (1 to 8 letters or digits after the last dot).
+    static func fileExtension(_ name: String) -> String {
+        guard let dot = name.lastIndex(of: "."), dot != name.startIndex else { return "" }
+        let ext = name[name.index(after: dot)...]
+        return (1...8).contains(ext.count) && ext.allSatisfy({ $0.isLetter || $0.isNumber }) ? String(ext) : ""
+    }
+
+    /// A name for a photo or video sent without one, in the style of Mac screenshots:
+    /// "Photo 2026-12-13 at 03.10.22.jpg".
+    static func fallbackName(kind: String, date: Int64, ext: String, timeZone: TimeZone = .current) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = timeZone
+        f.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+        return "\(kind) \(f.string(from: Date(timeIntervalSince1970: TimeInterval(date)))).\(ext)"
     }
 
     /// Makes a name safe for both Finder and a caption: one line, no slash, not empty, at most 255 bytes.

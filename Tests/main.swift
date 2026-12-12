@@ -40,6 +40,34 @@ do {
     expect(DriveFormat.maxUploadBytes(premium: false) == 2_097_152_000, "2000 MB limit")
 }
 
+// --- captions typed on a phone ---
+do {
+    let bare = DriveFormat.parseLoose("#sdrive")
+    expect(bare != nil && bare?.name == nil && bare?.parent == 0, "bare tag: top of the folder, no name")
+    expect(DriveFormat.parseLoose("#SDrive")?.parent == 0, "tag is case-insensitive")
+    expect(DriveFormat.parseLoose("  #sdrive  \n\n")?.name == nil, "spaces and blank lines around the tag")
+    expect(DriveFormat.parseLoose("Holiday #sdrive")?.name == "Holiday", "name before the tag on one line")
+    expect(DriveFormat.parseLoose("Holiday\n#sdrive")?.name == "Holiday", "name on the line above")
+    expect(DriveFormat.parseLoose("Holiday #sdrive p42")?.parent == 42, "folder id after the tag")
+    expect(DriveFormat.parseLoose("#sdrive p7")?.name == nil && DriveFormat.parseLoose("#sdrive p7")?.parent == 7, "bare tag with folder id")
+    expect(DriveFormat.parseLoose("Trip\nwith friends #sdrive")?.name == "Trip with friends", "multi-line name joined")
+    expect(DriveFormat.parseLoose("about #sdrive later") == nil, "tag in the middle is ignored")
+    expect(DriveFormat.parseLoose("#sdrivex") == nil && DriveFormat.parseLoose("x#sdrive") == nil, "tag must be a whole word")
+    expect(DriveFormat.parseLoose("just a note") == nil && DriveFormat.parseLoose("") == nil, "no tag, no item")
+    // the exact form wins: whatever SavedDrive wrote is read exactly as before
+    expect(DriveFormat.parse("a.pdf\n#sdrive p3")?.name == "a.pdf", "exact form still parsed exactly")
+
+    expect(DriveFormat.looseName(caption: nil, fileName: "scan.pdf", fallback: "x.bin") == "scan.pdf", "no caption name: file's own name")
+    expect(DriveFormat.looseName(caption: nil, fileName: "", fallback: "Photo 1.jpg") == "Photo 1.jpg", "no names at all: fallback")
+    expect(DriveFormat.looseName(caption: "Passport", fileName: "scan.pdf", fallback: "") == "Passport.pdf", "extension added from the file")
+    expect(DriveFormat.looseName(caption: "Holiday", fileName: "", fallback: "Photo 1.jpg") == "Holiday.jpg", "extension added from the fallback")
+    expect(DriveFormat.looseName(caption: "Notes.txt", fileName: "a.pdf", fallback: "") == "Notes.txt", "caption's own extension kept")
+    expect(DriveFormat.looseName(caption: "v1.2 draft", fileName: "a.pdf", fallback: "") == "v1.2 draft.pdf", "a dot is not an extension")
+    expect(DriveFormat.fileExtension("a.HEIC") == "HEIC" && DriveFormat.fileExtension(".hidden") == "" && DriveFormat.fileExtension("noext") == "", "extensions")
+    let utc = TimeZone(identifier: "UTC")!
+    expect(DriveFormat.fallbackName(kind: "Photo", date: 1797110222, ext: "jpg", timeZone: utc) == "Photo 2026-12-12 at 21.17.02.jpg", "fallback name")
+}
+
 // --- tree ---
 do {
     let idx = DriveIndex(accountId: 42)
